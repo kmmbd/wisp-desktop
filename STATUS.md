@@ -1,24 +1,15 @@
 # Wisp Desktop — Development status
 
-**Next milestone: P0.1 — Rust workspace initialization**
-**State: Ready to begin. No application code or measured performance baseline yet.**
+**P0.1b passed on Windows. Next up is P0.1c — development tooling.**
 
-## Baseline
+## Evidence and handover · 1 January 2027
 
-- [kmmbd/wisp-desktop](https://github.com/kmmbd/wisp-desktop) · branch `main` · last confirmed commit before this handoff `b875134`.
-- Two commits published. Product requirements, 18 architecture decisions, design references, Apache 2.0 license and repository configuration are in place.
-- Development environment reported by the maintainer: Windows 11, VS Code with rust-analyzer, Git Bash and Rust. MSVC linking and Windows SDK availability still need a compilation test. GitHub CLI and CMake are deferred.
-- Reference display: single 4K OLED at 150% scaling, floating window. Up to 165 Hz is a test target.
-
-## Next session
-
-Use the attached repository ZIP as the working snapshot. No GitHub connection is required. Read [AGENTS.md](AGENTS.md), [README](README.md), [roadmap](ROADMAP.md), [architecture](docs/architecture.md) and [P0](docs/P0.md). Check the [decision register](docs/decisions/README.md) for affected choices. Summarize the observed state and propose the first increment before implementing.
-
-1. Verify the Rust MSVC host, compiler, Cargo, rustfmt and Clippy. Build and run a minimal Windows executable to confirm linking.
-2. Select a Rust toolchain compatible with the intended GPUI revision. Initialize a minimal Cargo workspace with one application crate and commit Cargo.lock.
-3. Configure formatting, linting, VS Code and Windows CI in reviewable increments. Record what actually ran and where.
-
-**P0.1 exit criteria:** The workspace builds and runs on Windows. Formatting, Clippy and tests pass. Document any unverified checks. Keep GPUI rendering, real mailbox access and installer work outside this increment.
+- Source snapshot on main at `1ff95f5`. This is the base commit before the workspace changes.
+- P0.1a passed on Windows build 26300.10253, x86_64-pc-windows-msvc, Rust and Cargo 1.101.0. The maintainer verified a disposable project's offline debug build and launch, formatting, checking, Clippy, one integration test and release compilation. Exact MSVC and SDK versions remain unrecorded.
+- P0.1b passed on the maintainer’s Windows machine with pinned Rust 1.101.0 MSVC. Formatting, locked offline checks and Clippy with warnings denied passed. Both startup integration tests passed. Debug and release printed `Wisp startup OK` with `--smoke-test`. Cargo accepted the lockfile and reported only `wisp-app`. No UI or performance baseline yet.
+- Repeat the [local checks](CONTRIBUTING.md#local-checks) after tooling changes. Document explicit toolchain installation for fresh setups and CI because rustup warned about deprecated automatic installation. The workspace can be reverted as a unit without affecting mailbox data.
+- Next comes P0.1c tooling, then P0.1d Windows CI and handover. Preserve test-first development for core behavior. GPUI and gpui_platform 0.3.0 are candidates for the later shell experiment. Compatibility remains unverified. Keep real accounts and installer work out of P0.
+- Reference display is a single 4K OLED at 150% scaling with a floating window. Up to 165 Hz is a test target.
 
 ## Decisions to preserve
 

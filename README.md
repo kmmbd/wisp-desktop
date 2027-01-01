@@ -2,9 +2,13 @@
 
 A Windows 11 mail client for one personal Outlook.com mailbox. Open a cached inbox quickly, keep the original message in sight while replying, and work offline without sending mail through an intermediary.
 
-**Planning baseline 0.1 · 1 January 2027** — documentation only. No application, builds or benchmarks exist yet. Wisp is a working name pending clearance. [Project repository](https://github.com/kmmbd/wisp-desktop)
+**Development baseline 0.1 · 1 January 2027** — the console executable verifies startup. The desktop UI, mailbox and benchmarks are still pending. Wisp is a working name pending clearance. [Project repository](https://github.com/kmmbd/wisp-desktop)
 
 ![Frosted Graphite inbox concept](docs/design/renders/D1.png)
+
+## Run the startup check
+
+Use Windows 11 x64 with the Rust MSVC toolchain and Windows SDK. Rustup may need network access once to install the pinned toolchain and components. From the repository root, run `cargo run --locked --offline -- --smoke-test`. Expect `Wisp startup OK` and a successful exit. See [Contributing](CONTRIBUTING.md) for all checks.
 
 ## Start here
 

@@ -1,6 +1,6 @@
 # Working on Wisp
 
-Start at the [roadmap](ROADMAP.md). This snapshot contains documentation only. There are no build commands to run yet.
+Start at the [roadmap](ROADMAP.md). The workspace contains a single application crate, `wisp-app`, which builds the `wisp` executable.
 
 Use the maintainer’s GitHub repository wisp-desktop. VS Code with rust-analyzer is the reference editor. Keep tools usable from the command line. At workspace initialization document the verified Rust MSVC toolchain, Windows SDK, native build prerequisites and exact GPUI revision. Commit Cargo.lock. Keep personal editor paths and credentials out of version control.
 
@@ -11,6 +11,20 @@ Use the maintainer’s GitHub repository wisp-desktop. VS Code with rust-analyze
 3. Build the smallest testable change. Keep I/O off the UI thread, bound queues and isolate unsafe Windows calls behind documented safe wrappers.
 4. Run relevant unit, contract, integration and failure tests. Validate real Windows behavior and record performance changes.
 5. Review the diff, update the owning documentation and refine. Use Conventional Commits and squash reviewed pull requests. Keep main protected without requiring an unavailable second maintainer.
+
+## Local checks
+
+Run from the root with Rust 1.101.0, rustfmt and Clippy installed. The current workspace has no external dependencies. Cargo offline mode does not prevent rustup from provisioning a missing toolchain.
+
+```bash
+cargo fmt --all -- --check
+cargo check --workspace --all-targets --locked --offline
+cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+cargo test --workspace --locked --offline
+cargo run --release --locked --offline -- --smoke-test
+```
+
+For core behavior, write a focused failing test first, implement the smallest change that passes, then refactor and rerun the suite. Reproduce bugs with regression tests when practical. Prefer observable outcomes over implementation details. Use manual checks for exploratory UI work and record the evidence.
 
 ## Planned automation
 

@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/wisp-app"]
+resolver = "3"
