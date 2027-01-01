@@ -1,0 +1,54 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [main, feat/rust-workspace]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Windows MSVC
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.101.0-x86_64-pc-windows-msvc --profile minimal --component rustfmt --component clippy
+          rustup show active-toolchain
+          rustc -vV
+          cargo --version
+          test "$(rustup show active-toolchain | cut -d ' ' -f 1)" = "1.101.0-x86_64-pc-windows-msvc"
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Check workspace
+        run: cargo check --workspace --all-targets --locked --offline
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace --locked --offline
+
+      - name: Release smoke test
+        run: |
+          output=$(cargo run --release --locked --offline -- --smoke-test)
+          printf '%s\n' "$output"
+          test "$output" = "Wisp startup OK"

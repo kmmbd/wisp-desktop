@@ -1,6 +1,6 @@
 # Working on Wisp
 
-Start at the [roadmap](ROADMAP.md). This snapshot contains documentation only. There are no build commands to run yet.
+Start at the [roadmap](ROADMAP.md). The workspace contains a single application crate, `wisp-app`, which builds the `wisp` executable.
 
 Use the maintainer’s GitHub repository wisp-desktop. VS Code with rust-analyzer is the reference editor. Keep tools usable from the command line. At workspace initialization document the verified Rust MSVC toolchain, Windows SDK, native build prerequisites and exact GPUI revision. Commit Cargo.lock. Keep personal editor paths and credentials out of version control.
 
@@ -12,9 +12,50 @@ Use the maintainer’s GitHub repository wisp-desktop. VS Code with rust-analyze
 4. Run relevant unit, contract, integration and failure tests. Validate real Windows behavior and record performance changes.
 5. Review the diff, update the owning documentation and refine. Use Conventional Commits and squash reviewed pull requests. Keep main protected without requiring an unavailable second maintainer.
 
-## Planned automation
+## Windows setup
 
-Run cargo fmt --check, cargo check, cargo clippy and cargo test on supported targets. Include Windows builds and independent core tests where feasible. Add cargo deny, cargo audit, secret scans, property tests, parser robustness tests, benchmarks and screenshot comparisons as capabilities land. Pin CI actions to reviewed commits, grant minimum permissions and never expose signing or live credentials to pull requests.
+Use the x64 MSVC Rust host with MSVC C++ build tools and the Windows SDK. On a fresh machine with rustup, explicitly install the pinned toolchain once while online. Skip installation if it is already present.
+
+```bash
+rustup toolchain install 1.101.0 --profile minimal --component rustfmt --component clippy
+rustup show active-toolchain
+```
+
+At the repository root expect `1.101.0-x86_64-pc-windows-msvc`. The workspace pin leaves your global default unchanged.
+
+## Editor and lint policy
+
+Open the repository root in VS Code. Only rust-analyzer is needed for Rust formatting and editor diagnostics. The other recommended extensions are optional. Use **Format Document** to format Rust or run `cargo fmt --all`. Format checks leave files unchanged.
+
+Use **Tasks: Run Test Task** for the regression suite or **Tasks: Run Task** → **Wisp: Validate** for the full sequence below. Tasks invoke Cargo directly. To run one test in a terminal, use `cargo test --locked --offline --test startup unknown_option_does_not_report_success`.
+
+Each new crate should inherit workspace lints with `[lints]` and `workspace = true`. Unsafe code is denied by default. Keep any necessary Windows exception local to a reviewed wrapper and explain the safety invariants for each unsafe block. Clippy flags leftover `dbg!` calls. Full validation treats warnings as errors.
+
+## Local checks
+
+Run from the root with Rust 1.101.0, rustfmt and Clippy installed. The current workspace has no external dependencies. Cargo offline mode does not prevent rustup from provisioning a missing toolchain.
+
+```bash
+cargo fmt --all -- --check
+cargo check --workspace --all-targets --locked --offline
+cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+cargo test --workspace --locked --offline
+cargo run --release --locked --offline -- --smoke-test
+```
+
+For core behavior, write a focused failing test first, implement the smallest change that passes, then refactor and rerun the suite. Reproduce bugs with regression tests when practical. Prefer observable outcomes over implementation details. Use manual checks for exploratory UI work and record the evidence.
+
+## Windows CI
+
+[Windows CI](.github/workflows/windows.yml) validates pushes to `main` and the initial `feat/rust-workspace` branch, plus pull requests targeting `main`. The feature branch trigger lets us verify the workflow before opening the first PR. Push and PR runs are separate. A newer run supersedes older runs for the same ref.
+
+The Windows MSVC job installs the toolchain explicitly, then runs the five local checks and verifies the release output. Update the install command and host assertion alongside `rust-toolchain.toml` when changing Rust versions. When external dependencies arrive, revisit offline preparation before enabling them in CI.
+
+Review the Actions log for the latest commit before merging. Reproduce failures using the local commands above. Keep checkout pinned to a reviewed commit with read-only permissions and credentials disabled after checkout. Never give PR jobs signing or mailbox secrets.
+
+## Future automation
+
+As capabilities land, add cargo deny, cargo audit, secret scans, property tests, parser robustness tests, benchmarks and screenshot comparisons.
 
 ## Review checklist
 
