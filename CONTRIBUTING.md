@@ -47,7 +47,7 @@ For core behavior, write a focused failing test first, implement the smallest ch
 
 ## Windows CI
 
-[Windows CI](.github/workflows/windows.yml) validates pushes to `main` and the initial `feat/rust-workspace` branch, plus pull requests targeting `main`. The feature branch trigger lets us verify the workflow before opening the first PR. Push and PR runs are separate. A newer run supersedes older runs for the same ref.
+[Windows CI](.github/workflows/windows.yml) validates pushes to `main` and pull requests targeting `main`. Push and PR runs are separate. A newer run supersedes older runs for the same ref.
 
 The Windows MSVC job installs the toolchain explicitly, then runs the five local checks and verifies the release output. Update the install command and host assertion alongside `rust-toolchain.toml` when changing Rust versions. When external dependencies arrive, revisit offline preparation before enabling them in CI.
 
