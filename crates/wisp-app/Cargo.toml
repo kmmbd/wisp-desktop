@@ -8,3 +8,6 @@ publish = false
 [[bin]]
 name = "wisp"
 path = "src/main.rs"
+
+[lints]
+workspace = true

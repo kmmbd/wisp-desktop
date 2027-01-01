@@ -12,6 +12,25 @@ Use the maintainer’s GitHub repository wisp-desktop. VS Code with rust-analyze
 4. Run relevant unit, contract, integration and failure tests. Validate real Windows behavior and record performance changes.
 5. Review the diff, update the owning documentation and refine. Use Conventional Commits and squash reviewed pull requests. Keep main protected without requiring an unavailable second maintainer.
 
+## Windows setup
+
+Use the x64 MSVC Rust host with MSVC C++ build tools and the Windows SDK. On a fresh machine with rustup, explicitly install the pinned toolchain once while online. Skip installation if it is already present.
+
+```bash
+rustup toolchain install 1.101.0 --profile minimal --component rustfmt --component clippy
+rustup show active-toolchain
+```
+
+At the repository root expect `1.101.0-x86_64-pc-windows-msvc`. The workspace pin leaves your global default unchanged.
+
+## Editor and lint policy
+
+Open the repository root in VS Code. Only rust-analyzer is needed for Rust formatting and editor diagnostics. The other recommended extensions are optional. Use **Format Document** to format Rust or run `cargo fmt --all`. Format checks leave files unchanged.
+
+Use **Tasks: Run Test Task** for the regression suite or **Tasks: Run Task** → **Wisp: Validate** for the full sequence below. Tasks invoke Cargo directly. To run one test in a terminal, use `cargo test --locked --offline --test startup unknown_option_does_not_report_success`.
+
+Each new crate should inherit workspace lints with `[lints]` and `workspace = true`. Unsafe code is denied by default. Keep any necessary Windows exception local to a reviewed wrapper and explain the safety invariants for each unsafe block. Clippy flags leftover `dbg!` calls. Full validation treats warnings as errors.
+
 ## Local checks
 
 Run from the root with Rust 1.101.0, rustfmt and Clippy installed. The current workspace has no external dependencies. Cargo offline mode does not prevent rustup from provisioning a missing toolchain.

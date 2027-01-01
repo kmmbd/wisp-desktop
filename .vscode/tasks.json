@@ -1,0 +1,88 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Wisp: Check formatting",
+            "type": "process",
+            "command": "cargo",
+            "args": [
+                "fmt",
+                "--all",
+                "--",
+                "--check"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Wisp: Check workspace",
+            "type": "process",
+            "command": "cargo",
+            "args": [
+                "check",
+                "--workspace",
+                "--all-targets",
+                "--locked",
+                "--offline"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Wisp: Clippy",
+            "type": "process",
+            "command": "cargo",
+            "args": [
+                "clippy",
+                "--workspace",
+                "--all-targets",
+                "--locked",
+                "--offline",
+                "--",
+                "-D",
+                "warnings"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Wisp: Test",
+            "type": "process",
+            "command": "cargo",
+            "args": [
+                "test",
+                "--workspace",
+                "--locked",
+                "--offline"
+            ],
+            "problemMatcher": [],
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Wisp: Release smoke test",
+            "type": "process",
+            "command": "cargo",
+            "args": [
+                "run",
+                "--release",
+                "--locked",
+                "--offline",
+                "--",
+                "--smoke-test"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Wisp: Validate",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Wisp: Check formatting",
+                "Wisp: Check workspace",
+                "Wisp: Clippy",
+                "Wisp: Test",
+                "Wisp: Release smoke test"
+            ],
+            "problemMatcher": []
+        }
+    ]
+}
