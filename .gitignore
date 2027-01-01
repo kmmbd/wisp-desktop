@@ -1,0 +1,36 @@
+# Rust builds. Track the application Cargo.lock.
+/target/
+**/target/
+**/*.rs.bk
+*.pdb
+/dist/
+
+# Local tools and machine state
+/.vs/
+/.idea/
+/.vscode/*
+!/.vscode/extensions.json
+Thumbs.db
+Desktop.ini
+*.log
+
+# Keep real mail, development credentials and signing material out of Git.
+/private/
+/.local/
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite*-*
+*.eml
+*.msg
+*.pst
+*.ost
+*.ics
