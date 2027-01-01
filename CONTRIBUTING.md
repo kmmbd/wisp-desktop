@@ -45,9 +45,17 @@ cargo run --release --locked --offline -- --smoke-test
 
 For core behavior, write a focused failing test first, implement the smallest change that passes, then refactor and rerun the suite. Reproduce bugs with regression tests when practical. Prefer observable outcomes over implementation details. Use manual checks for exploratory UI work and record the evidence.
 
-## Planned automation
+## Windows CI
 
-Run cargo fmt --check, cargo check, cargo clippy and cargo test on supported targets. Include Windows builds and independent core tests where feasible. Add cargo deny, cargo audit, secret scans, property tests, parser robustness tests, benchmarks and screenshot comparisons as capabilities land. Pin CI actions to reviewed commits, grant minimum permissions and never expose signing or live credentials to pull requests.
+[Windows CI](.github/workflows/windows.yml) validates pushes to `main` and the initial `feat/rust-workspace` branch, plus pull requests targeting `main`. The feature branch trigger lets us verify the workflow before opening the first PR. Push and PR runs are separate. A newer run supersedes older runs for the same ref.
+
+The Windows MSVC job installs the toolchain explicitly, then runs the five local checks and verifies the release output. Update the install command and host assertion alongside `rust-toolchain.toml` when changing Rust versions. When external dependencies arrive, revisit offline preparation before enabling them in CI.
+
+Review the Actions log for the latest commit before merging. Reproduce failures using the local commands above. Keep checkout pinned to a reviewed commit with read-only permissions and credentials disabled after checkout. Never give PR jobs signing or mailbox secrets.
+
+## Future automation
+
+As capabilities land, add cargo deny, cargo audit, secret scans, property tests, parser robustness tests, benchmarks and screenshot comparisons.
 
 ## Review checklist
 
