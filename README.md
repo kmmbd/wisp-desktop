@@ -8,7 +8,7 @@ A Windows 11 mail client for one personal Outlook.com mailbox. Open a cached inb
 
 ## Run the startup check
 
-Use Windows 11 x64 with the Rust MSVC toolchain and Windows SDK. Rustup may need network access once to install the pinned toolchain and components. From the repository root, run `cargo run --locked --offline -- --smoke-test`. Expect `Wisp startup OK` and a successful exit. See [Contributing](CONTRIBUTING.md) for all checks.
+Use Windows 11 x64 with the Rust MSVC toolchain and Windows SDK. Rustup may need network access once to install the pinned toolchain and components. From the repository root, prepare dependencies online with `cargo fetch --locked --target x86_64-pc-windows-msvc` after cloning or changing Cargo.lock. Then run `cargo run --locked --offline -- --smoke-test`. Expect `Wisp startup OK` and a successful exit. See [Contributing](CONTRIBUTING.md) for all checks.
 
 ## Start here
 

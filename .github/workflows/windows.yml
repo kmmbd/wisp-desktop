@@ -38,6 +38,9 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
 
+      - name: Fetch locked Windows dependencies
+        run: cargo fetch --locked --target x86_64-pc-windows-msvc
+
       - name: Check workspace
         run: cargo check --workspace --all-targets --locked --offline
 

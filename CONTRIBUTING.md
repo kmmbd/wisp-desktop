@@ -33,7 +33,7 @@ Each new crate should inherit workspace lints with `[lints]` and `workspace = tr
 
 ## Local checks
 
-Run from the root with Rust 1.101.0, rustfmt and Clippy installed. The current workspace has no external dependencies. Cargo offline mode does not prevent rustup from provisioning a missing toolchain.
+Run from the root with Rust 1.101.0, rustfmt and Clippy installed. Before the first build and after lockfile changes, run `cargo fetch --locked --target x86_64-pc-windows-msvc` online from the repository root. This also prepares the offline VS Code tasks. GPUI and gpui_platform are pinned to 0.3.0. Install the x64 SDK tools including rc.exe and fxc.exe for resources and Direct3D shaders. SDK 10.0.26100.0 was present on the reference machine. Cargo offline mode does not prevent rustup from provisioning a missing toolchain.
 
 ```bash
 cargo fmt --all -- --check
@@ -49,7 +49,7 @@ For core behavior, write a focused failing test first, implement the smallest ch
 
 [Windows CI](.github/workflows/windows.yml) validates pushes to `main` and pull requests targeting `main`. Push and PR runs are separate. A newer run supersedes older runs for the same ref.
 
-The Windows MSVC job installs the toolchain explicitly, then runs the five local checks and verifies the release output. Update the install command and host assertion alongside `rust-toolchain.toml` when changing Rust versions. When external dependencies arrive, revisit offline preparation before enabling them in CI.
+The Windows MSVC job installs the toolchain explicitly, then runs the five local checks and verifies the release output. Update the install command and host assertion alongside `rust-toolchain.toml` when changing Rust versions. CI fetches locked Windows dependencies before the offline Cargo checks. Use an empty target directory to repeat a clean build locally.
 
 Review the Actions log for the latest commit before merging. Reproduce failures using the local commands above. Keep checkout pinned to a reviewed commit with read-only permissions and credentials disabled after checkout. Never give PR jobs signing or mailbox secrets.
 
