@@ -1,6 +1,6 @@
 # Wisp Desktop — Development status
 
-**P0.1 and P0.2a are merged. Main baseline is `6df0b18`. P0.2b is underway.**
+**P0.1 and P0.2a are merged. Main baseline is `6df0b18`. P0.2b passed local window and shutdown checks. PR CI and merge are pending.**
 
 ## Evidence and handover · 1 January 2027
 
@@ -24,11 +24,24 @@
 ## P0.2b.1 · Startup contract · 2 January 2027
 
 - Default startup still runs the linkage probe and prints the development banner. Argument selection is now tested without launching a desktop process. Integration tests exercise smoke mode and invalid usage only.
-- Windows validation pending. Expect four unit tests and three integration tests. Keep the exact release smoke output and verify the default banner manually for this increment only.
+- The maintainer completed local Windows validation and committed P0.2b.1 on `feat/native-gpui-window`. The validation script passed, including the default banner and debug and release smoke checks.
+- Before window initialization, Git Bash reported 28M debug and 9.9M release executables. The 6.6G target directory included a 3.3G isolated P0.2a build. These figures describe disk usage only.
+
+## P0.2b.2 · First window · 2 January 2027
+
+- Windows default startup now requests a native, resizable GPUI window with a solid graphite surface. Smoke mode bypasses graphics. No new dependencies.
+- Fixed the GPUI 0.3.0 close callback signature, awaited window creation and removed a redundant unit assignment. Local Windows formatting, locked offline check, Clippy with warnings denied, tests and both smoke builds passed. Debug and release printed `Wisp startup OK`.
+
+## P0.2b.3 · Lifecycle observations · 2 January 2027
+
+- The maintainer verified normal window behavior including drag, resize, minimize, restore, maximize, Snap and Alt+Tab. The screenshot shows a native title bar and centered text on graphite. Repeated release launches succeeded. Close and Alt+F4 returned zero on separate runs. The final process lookup found no Wisp process.
+- Executables reported by `ls -lh` were 33M debug and 13M release. Cargo build times do not measure launch latency.
+- One empty release window sample via PowerShell Get-Process showed 76.41 MiB private bytes, 54.27 MiB working set, 520 handles and 28 threads. The [idle inbox budget](docs/testing.md) needs testing with actual fixtures. Confirm MB versus MiB before comparing memory thresholds.
+- **Investigate idle CPU.** One 15-second process CPU time delta divided by elapsed time measured 0.728% of one logical processor. This exceeds the proposed <0.1% threshold on that basis. No frame or GPU trace was collected. The sample alone cannot identify continuous redraw.
 
 ## Handover
 
-Next, P0.2b.2 replaces the default probe with a native GPUI window. Keep smoke mode independent of graphics initialization. Until tray support exists, closing the last window should exit. Review [P0](docs/P0.md) and ADRs 0003, 0012 and 0018. Window rendering, accessibility, teardown and performance remain unverified.
+Review Windows PR CI before merge. Record the resulting main commit and CI outcome when available. Before adding animated surfaces, repeat idle measurements after settling with the window visible, unfocused and minimized. Record active refresh rate, driver and sample ranges. Profile wakeups and frame activity if elevated usage persists. Keep existing budgets. Narrator, GPU use, frame pacing, tray cycles and representative inbox performance remain open.
 
 - Reference display is a single 4K OLED at 150% scaling with a floating window. Up to 165 Hz is a test target.
 
