@@ -1,10 +1,13 @@
+mod startup;
+
 use std::env;
 use std::process::ExitCode;
 
+use startup::Startup;
+
 fn main() -> ExitCode {
-    let mut args = env::args_os().skip(1);
-    match (args.next(), args.next()) {
-        (None, None) => {
+    match startup::parse(env::args_os().skip(1)) {
+        Startup::Desktop => {
             // P0.2a: link the Windows factory without initializing GPUI.
             #[cfg(windows)]
             {
@@ -13,8 +16,8 @@ fn main() -> ExitCode {
             }
             println!("Wisp Desktop (development build)");
         }
-        (Some(flag), None) if flag == "--smoke-test" => println!("Wisp startup OK"),
-        _ => {
+        Startup::SmokeTest => println!("Wisp startup OK"),
+        Startup::InvalidUsage => {
             eprintln!("Usage: wisp [--smoke-test]");
             return ExitCode::FAILURE;
         }

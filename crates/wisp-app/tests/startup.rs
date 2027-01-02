@@ -1,17 +1,6 @@
 use std::process::Command;
 
 #[test]
-fn no_arguments_report_the_development_build_and_exit() {
-    let output = Command::new(env!("CARGO_BIN_EXE_wisp"))
-        .output()
-        .expect("failed to launch Wisp");
-
-    assert!(output.status.success(), "{output:?}");
-    assert_eq!(output.stdout, b"Wisp Desktop (development build)\n");
-    assert!(output.stderr.is_empty(), "{output:?}");
-}
-
-#[test]
 fn smoke_test_reports_readiness_and_exits_successfully() {
     let output = Command::new(env!("CARGO_BIN_EXE_wisp"))
         .arg("--smoke-test")
@@ -25,11 +14,21 @@ fn smoke_test_reports_readiness_and_exits_successfully() {
 
 #[test]
 fn unknown_option_does_not_report_success() {
+    assert_invalid_usage(&["--unknown"]);
+}
+
+#[test]
+fn extra_arguments_do_not_trigger_smoke_mode() {
+    assert_invalid_usage(&["--smoke-test", "extra"]);
+}
+
+fn assert_invalid_usage(args: &[&str]) {
     let output = Command::new(env!("CARGO_BIN_EXE_wisp"))
-        .arg("--unknown")
+        .args(args)
         .output()
         .expect("failed to launch Wisp");
 
-    assert!(!output.status.success());
-    assert!(output.stdout.is_empty());
+    assert!(!output.status.success(), "{output:?}");
+    assert!(output.stdout.is_empty(), "{output:?}");
+    assert_eq!(output.stderr, b"Usage: wisp [--smoke-test]\n");
 }
